@@ -1,0 +1,35 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}
+    {% if post %}Редактирование{% else %}Создание{% endif %} публикации
+{% endblock %}
+
+{% block content %}
+    <h1>{% if post %}Редактирование{% else %}Создание{% endif %} публикации</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+
+        <div>
+            <label>{{ form.title.label }}:</label>
+            {{ form.title }}
+        </div>
+
+        <div>
+            <label>{{ form.content.label }}:</label>
+            {{ form.content }}
+        </div>
+
+        <div>
+            <label>{{ form.categories.label }}:</label>
+            {{ form.categories }}
+            {% if form.categories.help_text %}
+                <small>{{ form.categories.help_text }}</small>
+            {% endif %}
+        </div>
+
+        <button type="submit">Сохранить</button>
+    </form>
+    
+    <a href="/news/">Отмена</a>
+{% endblock %}

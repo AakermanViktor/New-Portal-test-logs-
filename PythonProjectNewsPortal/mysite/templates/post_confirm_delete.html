@@ -1,0 +1,14 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Удаление публикации{% endblock %}
+
+{% block content %}
+    <h1>Удаление публикации</h1>
+    <p>Вы уверены, что хотите удалить "{{ post.title }}"?</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Да, удалить</button>
+        <a href="{% url 'post_detail' post.pk %}">Отмена</a>
+    </form>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'flatpages/default.html' %}
+{% load censor_filters %}
+
+{% block title %}
+Поиск новостей
+{% endblock %}
+
+{% block content %}
+<h1>Поиск новостей</h1>
+
+<!-- ФОРМА ПОИСКА -->
+<p>Введите критерии поиска:</p>
+<form action="" method="get">
+    <div style="margin-bottom: 15px;">
+        <label>{{ filterset.form.title.label }}:</label><br>
+        {{ filterset.form.title }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>{{ filterset.form.categories.label }}:</label><br>
+        {{ filterset.form.categories }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label>{{ filterset.form.date_posted.label }}:</label><br>
+        {{ filterset.form.date_posted }}
+    </div>
+
+    <input type="submit" value="Найти" />
+</form>
+
+<hr>
+
+<!-- РЕЗУЛЬТАТЫ ПОИСКА -->
+{% if request.GET.title or request.GET.categories or request.GET.date_posted %}
+
+    <h2>Результаты поиска</h2>
+    <p><strong>Найдено новостей: {{ page_obj.paginator.count }}</strong></p>
+
+    {% if posts %}
+        <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th>Заголовок</th>
+                    <th>Дата публикации</th>
+                    <th>Текст (первые 20 слов)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                    <tr>
+                        <td>
+                            <a href="/news/{{ post.id }}">{{ post.title|censor }}</a>
+                        </td>
+                        <td>{{ post.date_posted|date:"d.m.Y" }}</td>
+                        <td>{{ post.content|censor|truncatewords:20 }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+            <div style="margin-top: 20px; text-align: center;">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1&{{ filterset.data.urlencode }}">Первая</a>
+                    <a href="?page={{ page_obj.previous_page_number }}&{{ filterset.data.urlencode }}">← Назад</a>
+                {% endif %}
+
+                <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}&{{ filterset.data.urlencode }}">Вперед →</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}&{{ filterset.data.urlencode }}">Последняя</a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    {% else %}
+        <p>По вашему запросу ничего не найдено.</p>
+    {% endif %}
+
+{% else %}
+    <p><em>Введите параметры поиска выше и нажмите "Найти".</em></p>
+{% endif %}
+
+{% endblock %}

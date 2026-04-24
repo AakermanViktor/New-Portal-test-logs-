@@ -1,0 +1,133 @@
+{% extends 'flatpages/default.html' %}
+{% load censor_filters %}
+
+{% block title %}
+Все новости
+{% endblock %}
+
+{% block content %}
+
+<!-- БЛОК ДЛЯ АВТОРИЗОВАННЫХ ПОЛЬЗОВАТЕЛЕЙ -->
+{% if user.is_authenticated %}
+    <div class="user-info" style="display: flex; gap: 15px; align-items: center; margin-bottom: 20px; padding: 10px; background-color: #f5f5f5; border-radius: 5px;">
+        <span> Привет, <strong>{{ user.username }}</strong>!</span>
+
+        {% if perms.NewPortal.add_post %}
+            <span class="author-badge" style="color: green; font-weight: bold;">✓ Вы автор</span>
+        {% else %}
+            <form action="{% url 'become_author' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer;">📝 Стать автором</button>
+            </form>
+        {% endif %}
+
+        {% if perms.NewPortal.add_post %}
+            <a href="{% url 'news_create' %}" style="text-decoration: none;"> Создать новость</a>
+            <a href="{% url 'article_create' %}" style="text-decoration: none;"> Создать статью</a>
+        {% endif %}
+
+        <a href="{% url 'account_logout' %}" style="text-decoration: none; color: red;">📋 Выйти</a>
+    </div>
+{% else %}
+    <div style="margin-bottom: 20px; padding: 10px; background-color: #f5f5f5; border-radius: 5px;">
+        <a href="{% url 'account_login' %}">🔐 Войти</a> |
+        <a href="{% url 'account_signup' %}">📝 Регистрация</a>
+    </div>
+{% endif %}
+
+<h1>Все новости</h1>
+
+<p><strong>Всего новостей: {{ posts|length }}</strong></p>
+
+<hr>
+
+{% if posts %}
+    <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f2f2f2;">
+                <th>Заголовок</th>
+                <th>Категории</th>
+                <th>Дата публикации</th>
+                <th>Текст (первые 20 слов)</th>
+                {% if perms.NewPortal.change_post or perms.NewPortal.delete_post %}
+                    <th>Действия</th>
+                {% endif %}
+            <tr>
+        </thead>
+        <tbody>
+            {% for post in posts %}
+                <tr>
+                    <td>
+                        <a href="/news/{{ post.id }}">{{ post.title|censor }}</a>
+                    </td>
+                    <!-- Категории -->
+                    <td>
+                        {% for cat in post.categories.all %}
+                            <a href="{% url 'category_detail' cat.id %}">{{ cat.name_category }}</a>{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            <span style="color: gray;">без категории</span>
+                        {% endfor %}
+                    </td>
+                    <!-- Дата -->
+                    <td style="white-space: nowrap;">{{ post.date_posted|date:"d.m.Y" }}</td>
+                    <!-- Текст -->
+                    <td>{{ post.content|censor|truncatewords:20 }}</td>
+
+                    <!-- Действия -->
+                    {% if perms.NewPortal.change_post or perms.NewPortal.delete_post %}
+                        <td style="white-space: nowrap;">
+                            {% if perms.NewPortal.change_post %}
+                                <a href="{% if post.post_type == 'news' %}
+                                            {% url 'news_edit' post.pk %}
+                                         {% else %}
+                                            {% url 'article_edit' post.pk %}
+                                         {% endif %}"
+                                   style="text-decoration: none; margin-right: 10px;">
+                                    ✏️ Редактировать
+                                </a>
+                            {% endif %}
+
+                            {% if perms.NewPortal.delete_post %}
+                                <a href="{% if post.post_type == 'news' %}
+                                            {% url 'news_delete' post.pk %}
+                                         {% else %}
+                                            {% url 'article_delete' post.pk %}
+                                         {% endif %}"
+                                   style="text-decoration: none; color: red;">
+                                    🗑️ Удалить
+                                </a>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Новостей пока нет.</p>
+{% endif %}
+
+<!-- Пагинация -->
+{% if page_obj.has_other_pages %}
+    <div style="margin-top: 20px; text-align: center;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">« Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <strong style="margin: 0 5px;">{{ num }}</strong>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}" style="margin: 0 5px;">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Вперед →</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

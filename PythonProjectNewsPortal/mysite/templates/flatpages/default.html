@@ -1,0 +1,35 @@
+{% load static %}
+{% load cache %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Мой сайт{% endblock %}</title>
+
+    <!-- Подключаем CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!--  НАВИГАЦИОННОЕ МЕНЮ (ШАПКА)-->
+    <header>
+        <nav>
+            <a href="/news/">Все новости</a>
+            <a href="/news/search/"> Поиск новостей</a>
+            <a href="/admin/">Админка</a>
+        </nav>
+    </header>
+
+
+    <!-- ОСНОВНОЙ КОНТЕНТ-->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    {% cache 86400 site_footer %}
+    <footer>
+        <p>© 2026 News Portal</p>
+    </footer>
+    {% endcache %}
+</body>
+</html>

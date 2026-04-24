@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Еженедельная рассылка</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .content {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+        .post {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+            margin: 10px 0;
+        }
+        .post:last-child {
+            border-bottom: none;
+        }
+        .post-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+        }
+        .post-title a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .post-date {
+            color: #6c757d;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .post-preview {
+            color: #555;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2> Еженедельный дайджест</h2>
+    </div>
+
+    <div class="content">
+        <p><strong>Здравствуйте, {{ username }}!</strong></p>
+
+        <p>За период с {{ week_start|date:"d.m.Y" }} по {{ week_end|date:"d.m.Y" }}
+        в разделе <strong>«{{ category.name_category }}»</strong> появились новые статьи:</p>
+
+        {% for post in posts %}
+        <div class="post">
+            <div class="post-title">
+                <a href="http://127.0.0.1:8000/news/{{ post.id }}">{{ post.title }}</a>
+            </div>
+            <div class="post-date">
+                 {{ post.date_posted|date:"d.m.Y H:i" }} | ️ Автор: {{ post.author.user.username }}
+            </div>
+            <div class="post-preview">
+                {{ post.content|truncatewords:30|safe }}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="text-align: center;">
+            <a href="http://127.0.0.1:8000/news/" class="button"> Перейти на портал</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Вы получили это письмо, потому что подписаны на обновления в категории «{{ category.name_category }}».</p>
+        <p>Чтобы отписаться, перейдите на страницу категории и нажмите "Отписаться".</p>
+        <p>© 2026 Новостной портал</p>
+    </div>
+</body>
+</html>
